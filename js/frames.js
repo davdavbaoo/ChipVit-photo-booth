@@ -5,8 +5,9 @@
 (function (window) {
   'use strict';
 
-  // 12 authentic photostrip frames matching live photobooth specification
+  // 13 authentic photostrip frames matching live photobooth specification
   const FRAMES = [
+    { id: 'frame-christmas-cozy', name: 'Cozy Christmas Doodle Frame', type: 'christmas-doodle', bg: '#8e1e24', pad: 18, borderColor: '#fff6e6', borderWidth: 3.6, mockFill: '#a84248' },
     { id: 'frame-ppg-bubbles-birthday', name: 'Powerpuff Trio Birthday Frame', type: 'ppg-birthday', bg: '#ffd5e5', pad: 14, borderColor: '#ffffff', borderWidth: 3, mockFill: '#ffe4ee' },
     { id: 'frame-ppg-bubbles-peeking', name: 'Bubbles Two-Tone Peeking Frame', type: 'ppg-peeking', bg: '#d5e3f8', pad: 14, borderColor: '#ffffff', borderWidth: 3, mockFill: '#eef5fd' },
     { id: 'frame-black', name: 'Black Frame', bg: '#111111', pad: 14, borderColor: '#000000', borderWidth: 4, mockFill: '#777777' },
@@ -27,6 +28,18 @@
     photoW: 576,
     photoH: 768
   };
+
+  // Preload high-res transparent Cozy Christmas Doodle Frame Overlay
+  const christmasDoodleOverlay = new Image();
+  christmasDoodleOverlay.onload = function () {
+    if (window.updateFrameCarouselPreview) {
+      window.updateFrameCarouselPreview();
+    }
+  };
+  christmasDoodleOverlay.src = (window.PPG_OVERLAYS && window.PPG_OVERLAYS.christmas)
+    ? window.PPG_OVERLAYS.christmas
+    : './assets/christmas_doodle_frame.png';
+  window.christmasDoodleOverlay = christmasDoodleOverlay;
 
   // Preload high-res transparent Canva Powerpuff Girls Bubbles Birthday Frame Overlay
   const ppgBirthdayOverlay = new Image();
@@ -70,6 +83,24 @@
   function computeStripLayout(frameObj) {
     const W = STRIP_GEO.width;
     const slots = [];
+    if (frameObj.type === 'christmas-doodle') {
+      const headerH = 260;
+      const sidePad = 18;
+      const pw = W - sidePad * 2; // 564
+      const ph = 752; // exact 3:4 portrait aspect ratio
+      const gap = 22;
+      const gap34 = 48;
+      const footerH = 200;
+      const slot1Y = headerH;
+      const slot2Y = slot1Y + ph + gap;
+      const slot3Y = slot2Y + ph + gap;
+      const slot4Y = slot3Y + ph + gap34;
+      slots.push({ x: sidePad, y: slot1Y, w: pw, h: ph });
+      slots.push({ x: sidePad, y: slot2Y, w: pw, h: ph });
+      slots.push({ x: sidePad, y: slot3Y, w: pw, h: ph });
+      slots.push({ x: sidePad, y: slot4Y, w: pw, h: ph });
+      return { W, H: slot4Y + ph + footerH, slots }; // 3560
+    }
     if (frameObj.type === 'ppg-peeking') {
       const headerH = 60;
       const footerH = 120;
@@ -220,6 +251,10 @@
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
     const yyyy = d.getFullYear();
+    if (style === 'editorial') {
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      return `${months[d.getMonth()]} ${dd}, ${yyyy}`;
+    }
     if (style === 'slashes') return `${yyyy} / ${mm} / ${dd}`;
     if (style === 'iso') return `${yyyy}.${mm}.${dd}`;
     return `${mm}.${dd}.${yyyy}`;
@@ -302,7 +337,14 @@
     const ctx = targetCanvas.getContext('2d');
 
     // 1. Strip paper background
-    if (frameObj.type === 'ppg-peeking') {
+    if (frameObj.type === 'christmas-doodle') {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#942228');
+      grad.addColorStop(0.52, '#8a1c22');
+      grad.addColorStop(1, '#7e181e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    } else if (frameObj.type === 'ppg-peeking') {
       const splitY = 1760;
       ctx.fillStyle = '#d5e3f8';
       ctx.fillRect(0, 0, W, splitY);
@@ -323,7 +365,9 @@
     // 2. Photos (or neutral grey placeholders in carousel preview)
     slots.forEach((s, idx) => {
       ctx.save();
-      if (frameObj.type === 'ppg-birthday' || frameObj.type === 'ppg-peeking') {
+      if (frameObj.type === 'christmas-doodle') {
+        drawRoundedRectPath(ctx, s.x, s.y, s.w, s.h, 18);
+      } else if (frameObj.type === 'ppg-birthday' || frameObj.type === 'ppg-peeking') {
         drawRoundedRectPath(ctx, s.x, s.y, s.w, s.h, 20);
       } else if (frameObj.cutout === 'heart') {
         const hx = s.x + 8, hy = s.y + 12, hw = s.w - 16, hh = s.h - 24;
@@ -344,8 +388,8 @@
       }
       ctx.restore();
 
-      // Thin aperture outline (overlay already contains authentic doodle borders for ppg frames)
-      if (frameObj.type !== 'ppg-birthday' && frameObj.type !== 'ppg-peeking') {
+      // Thin aperture outline (overlay already contains authentic doodle borders for overlay frames)
+      if (frameObj.type !== 'ppg-birthday' && frameObj.type !== 'ppg-peeking' && frameObj.type !== 'christmas-doodle') {
         ctx.save();
         if (frameObj.cutout === 'heart') {
           const hx = s.x + 8, hy = s.y + 12, hw = s.w - 16, hh = s.h - 24;
@@ -377,7 +421,25 @@
     });
 
     // 3. Overlay / Frame-specific doodles
-    if (frameObj.type === 'ppg-peeking') {
+    if (frameObj.type === 'christmas-doodle') {
+      if (window.christmasDoodleOverlay && window.christmasDoodleOverlay.complete && window.christmasDoodleOverlay.naturalWidth > 0) {
+        ctx.drawImage(window.christmasDoodleOverlay, 0, 0, W, H);
+      }
+      // Dynamic live editorial date stamp rendered in real time from new Date()
+      const liveDateText = formatDateStamp('editorial');
+      ctx.save();
+      ctx.font = "700 36px 'Patrick Hand', 'Caveat', cursive";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if ('letterSpacing' in ctx) {
+        ctx.letterSpacing = '2.5px';
+      }
+      ctx.fillStyle = 'rgba(45, 8, 12, 0.42)';
+      ctx.fillText(liveDateText, W / 2 + 2, 3476);
+      ctx.fillStyle = '#fff6e6';
+      ctx.fillText(liveDateText, W / 2, 3474);
+      ctx.restore();
+    } else if (frameObj.type === 'ppg-peeking') {
       if (window.ppgPeekingOverlay && window.ppgPeekingOverlay.complete && window.ppgPeekingOverlay.naturalWidth > 0) {
         ctx.drawImage(window.ppgPeekingOverlay, 0, 0, W, H);
       }

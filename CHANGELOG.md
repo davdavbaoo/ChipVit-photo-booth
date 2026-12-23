@@ -6,6 +6,26 @@ Welcome to the project changelog! Every update is documented with two perspectiv
 
 ---
 
+## [v1.3.0] — 2026-12-23: Cozy Christmas Doodle Frame & Live Editorial Date
+
+### What's New (For Users)
+- **New Holiday Frame — Cozy Christmas Doodle Frame**:
+  - Inspired by Korean 4-cut holiday strips, featuring a warm cranberry-red gouache paper background, hand-lettered `"Merry Christmas"` title, and cozy peeking mascots (Santa angel bear, scarf reindeer, knit-beanie snowman, gingerbread cookie man, mini decorated tree, wrapped gifts, and candy cane).
+  - The 4th photo slot is wrapped in a festive hand-painted pine garland with alternating glossy red holly berries and warm fairy lights, anchored by a velvet ribbon bow.
+- **Automatic Real-Time Date Stamp**:
+  - Every strip rendered with the Christmas frame automatically stamps today's live date in cozy cream hand-lettered type (e.g., `DEC 23, 2026`) right in the footer — no outdated baked-in dates!
+
+### Developer Technical Notes (For Bao)
+- **New Assets & Generators**:
+  - Added `assets/christmas_doodle_frame.png` (`600×3560` transparent overlay), `assets/christmas_stickers/*.png` (chroma-extracted gouache stickers), and PowerShell build scripts (`extract_christmas_stickers.ps1`, `generate_christmas_frame.ps1`, `test_christmas_composite.ps1`).
+  - Embedded `christmas` base64 data URI inside `assets/ppg_overlays.js` (`window.PPG_OVERLAYS.christmas`) so local `file://` and restricted origins stay 100% canvas-taint-free.
+- **Frame Engine (`js/frames.js`)**:
+  - Registered `frame-christmas-cozy` (`type: 'christmas-doodle'`) at index `0` of `FRAMES` with exact 3:4 portrait rounded slots (`564×752`, `r=18`) and `headerH=260`, `gap=22`, `gap34=48`, `footerH=200`.
+  - Added `formatDateStamp('editorial')` returning `MMM DD, YYYY` dynamically from `new Date()`.
+  - Rendered the live date directly on canvas at `(W / 2, 3474)` in `700 36px 'Patrick Hand', 'Caveat', cursive` with warm shadow and subtle letter spacing.
+
+---
+
 ## [v1.2.0] — 2026-11-12: Segmented Timer Toggle `[ 3s | 5s ]` & 5-Second Countdown Upgrade
 
 ### 🎉 What's New (For Users)
