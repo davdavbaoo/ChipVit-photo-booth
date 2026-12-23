@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="state-landing">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
   <div id="booth-app">
 
     <!-- =======================================================================
@@ -23,7 +24,7 @@
           <svg viewBox="0 0 880 670" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hand-drawn exterior photobooth">
             <!-- TOP MARQUEE SIGN BOX -->
             <!-- Outer Marquee Rectangle -->
-            <path d="M92 26 Q320 25 546 28 Q548 80 546 132 Q320 135 90 134 Q91 80 92 26 Z" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92 26 Q320 25 546 28 Q548 80 546 132 Q320 135 90 134 Q91 80 92 26 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Inner Marquee Rectangle -->
             <path d="M106 39 Q320 38 532 41 Q533 80 532 119 Q320 121 105 120 Q105 80 106 39 Z" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- PHOTOBOOTH Geometric Uppercase Text -->
@@ -33,7 +34,7 @@
             <path d="M460 133 L460 155 M484 133 L484 155 M472 138 L472 151" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>
 
             <!-- MAIN BOOTH OUTER CHASSIS & ROOF CORNICE -->
-            <path d="M92 156 Q445 153 796 157 Q799 400 806 644 Q445 648 94 640 Q90 400 92 156 Z" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92 156 Q445 153 796 157 Q799 400 806 644 Q445 648 94 640 Q90 400 92 156 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Roof Horizontal Cornice Line -->
             <path d="M92 192 Q445 188 796 190" stroke="#000" stroke-width="3.6" stroke-linecap="round"/>
 
@@ -90,6 +91,25 @@
             <path d="M706 238 L724 226 M712 246 L732 233" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
             <!-- Bottom-Right Diagonal Glass Reflection Ticks -->
             <path d="M734 384 L754 371 M742 391 L760 380" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- CHRISTMAS DOODLE SANTA HAT (Perched on top-left corner of PHOTOBOOTH marquee) -->
+            <g class="doodle-santa-hat">
+              <!-- Red Hat Body & Floppy Tail Drooping Left (base tucks inside brim cuff) -->
+              <path d="M68 42 C56 30, 50 18, 48 16 C38 22, 34 38, 34 52 C28 50, 24 46, 23 36 C21 8, 36 -18, 68 -24 C100 -30, 126 -14, 136 14 L68 42 Z" fill="#dc2626" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Subtle Hand-Drawn Fold / Highlight Lines on Red Hat -->
+              <path d="M52 14 C60 6, 70 2, 82 2" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M98 -14 C108 -10, 116 -2, 122 8" stroke="#fca5a5" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+              <path d="M36 6 C32 16, 30 26, 30 36" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+
+              <!-- White Fluffy Brim Cuff Hugging the Top-Left Marquee Corner -->
+              <path d="M60 44 C52 38, 52 28, 62 24 C66 16, 78 13, 86 17 C92 9, 106 7, 114 11 C122 4, 136 4, 142 11 C152 12, 154 24, 144 30 C140 38, 128 40, 120 36 C112 44, 98 46, 90 42 C82 52, 66 54, 60 44 Z" fill="#ffffff" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Subtle Inner Puff Line on Brim -->
+              <path d="M74 36 C82 32, 92 31, 98 34 M108 26 C116 22, 126 22, 132 25" stroke="#000" stroke-width="1.9" stroke-linecap="round" opacity="0.35"/>
+
+              <!-- Fluffy White Doodle Pom-Pom at Drooping Tip -->
+              <path d="M22 48 C15 47, 12 56, 17 61 C15 69, 24 74, 31 70 C38 73, 45 65, 41 58 C45 50, 36 43, 29 47 C26 44, 23 45, 22 48 Z" fill="#ffffff" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 55 C27 52, 32 52, 34 56" stroke="#000" stroke-width="1.8" stroke-linecap="round" opacity="0.32"/>
+            </g>
           </svg>
         </div>
 
@@ -136,7 +156,7 @@
         <!-- Double-line lightbox indicator above monitor (matching live site) -->
         <div class="interior-lightbox-box" data-boil-svg>
           <svg viewBox="0 0 76 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 3 Q38 1 73 3 Q74 11 73 19 Q38 21 3 19 Q2 11 3 3 Z" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M3 3 Q38 1 73 3 Q74 11 73 19 Q38 21 3 19 Q2 11 3 3 Z" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#f6f6f6"/>
             <path d="M8 6 Q38 5 68 6 Q69 11 68 16 Q38 17 8 16 Q7 11 8 6 Z" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
         </div>
@@ -157,7 +177,7 @@
             <div class="crt-bezel-svg" data-boil-svg>
               <svg viewBox="0 0 330 416" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <!-- Outer Monitor Border -->
-                <path d="M8 8 Q165 6 322 9 Q324 208 321 408 Q165 410 10 407 Q7 208 8 8 Z" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 8 Q165 6 322 9 Q324 208 321 408 Q165 410 10 407 Q7 208 8 8 Z" fill="#f6f6f6" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
                 <!-- Inner Screen Bezel -->
                 <path d="M32 32 Q165 31 298 34 Q299 208 297 383 Q165 385 33 382 Q31 208 32 32 Z" stroke="#000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -278,7 +298,7 @@
           <!-- Right: '$0 = 4pics' Hand-Drawn Circle Sticker -->
           <div class="price-sticker-annotation" data-boil-svg>
             <svg viewBox="0 0 116 116" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M58 8 C90 7, 108 32, 106 60 C104 90, 82 106, 54 105 C24 104, 8 82, 10 54 C12 24, 32 9, 58 8 Z" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M58 8 C90 7, 108 32, 106 60 C104 90, 82 106, 54 105 C24 104, 8 82, 10 54 C12 24, 32 9, 58 8 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
               <text x="58" y="42" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="25" font-weight="700" fill="#000">$0</text>
               <text x="58" y="61" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="22" font-weight="700" fill="#000">=</text>
               <text x="58" y="83" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="25" font-weight="700" fill="#000">4pics</text>
@@ -323,7 +343,7 @@
           <div class="instruction-plaque-3col">
             <div class="instruction-plaque-svg" data-boil-svg>
               <svg viewBox="0 0 530 164" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M32 6 Q265 4 498 8 C518 9, 525 28, 524 82 C523 136, 516 154, 496 156 Q265 159 34 156 C14 155, 6 136, 6 82 C6 28, 14 7, 32 6 Z" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32 6 Q265 4 498 8 C518 9, 525 28, 524 82 C523 136, 516 154, 496 156 Q265 159 34 156 C14 155, 6 136, 6 82 C6 28, 14 7, 32 6 Z" fill="#f6f6f6" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="inst-col">
@@ -349,7 +369,7 @@
               <div class="coin-panel-svg" data-boil-svg>
                 <svg viewBox="0 0 84 164" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <!-- Outer Vertical Panel Box -->
-                  <path d="M5 5 Q42 4 79 5 Q80 82 79 159 Q42 160 5 159 Q4 82 5 5 Z" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M5 5 Q42 4 79 5 Q80 82 79 159 Q42 160 5 159 Q4 82 5 5 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
                   <!-- Middle Vertical Coin Slit -->
                   <path d="M37 58 L47 58 L47 92 L37 92 Z" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
                   <!-- Bottom Square Coin Return Cup -->
@@ -374,7 +394,7 @@
         <div class="delivery-plaque-box">
           <div class="delivery-plaque-svg" data-boil-svg>
             <svg viewBox="0 0 192 174" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 6 Q96 5 186 7 Q187 87 186 168 Q96 169 6 168 Q5 87 6 6 Z" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M6 6 Q96 5 186 7 Q187 87 186 168 Q96 169 6 168 Q5 87 6 6 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
               <circle cx="20" cy="20" r="6" stroke="#000" stroke-width="2.6"/>
               <circle cx="172" cy="20" r="6" stroke="#000" stroke-width="2.6"/>
               <circle cx="20" cy="154" r="6" stroke="#000" stroke-width="2.6"/>
@@ -394,7 +414,7 @@
           <div class="chute-outer-svg" data-boil-svg>
             <svg viewBox="0 0 192 430" fill="none" xmlns="http://www.w3.org/2000/svg">
               <!-- Outer Chute Frame -->
-              <path d="M6 6 Q96 4 186 6 Q188 215 186 424 Q96 426 6 424 Q5 215 6 6 Z" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M6 6 Q96 4 186 6 Q188 215 186 424 Q96 426 6 424 Q5 215 6 6 Z" fill="#f6f6f6" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
               <!-- Inner Chute Window Border -->
               <path d="M36 34 Q96 33 156 35 Q157 215 156 396 Q96 397 36 396 Q35 215 36 34 Z" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
             </svg>

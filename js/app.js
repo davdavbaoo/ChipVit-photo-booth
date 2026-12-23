@@ -60,6 +60,210 @@
   }
 
   /* =========================================================================
+     1B. SEASONAL CHRISTMAS THEME CHECK & GENTLE SNOWFALL CANVAS
+     Active Nov 25 – Jan 15 (local date, inclusive).
+     Preview overrides: ?christmas=1 (force on) | ?christmas=0 (force off).
+     ========================================================================= */
+  function isChristmasSeason() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const override = params.get('christmas');
+      if (override === '1') return true;
+      if (override === '0') return false;
+    } catch (_) {
+      // Ignore unsupported URL/query environments
+    }
+    const now = new Date();
+    const month = now.getMonth(); // 0 = Jan, 10 = Nov, 11 = Dec
+    const day = now.getDate();
+    return (month === 10 && day >= 25) || month === 11 || (month === 0 && day <= 15);
+  }
+
+  function initSnowfall() {
+    const canvas = document.getElementById('snowCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    const COLORS = [
+      'rgba(147, 197, 253, 0.72)', // icy sky blue
+      'rgba(148, 163, 184, 0.56)', // cool slate
+      'rgba(186, 206, 232, 0.78)', // pale winter blue
+      'rgba(125, 164, 212, 0.62)'  // periwinkle frost
+    ];
+
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let rafId = null;
+    let lastTime = 0;
+
+    function createParticle(randomY) {
+      const isDoodleFlake = Math.random() < 0.28;
+      const radius = isDoodleFlake
+        ? 4.6 + Math.random() * 3.2
+        : 1.6 + Math.random() * 2.2;
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : -radius - Math.random() * 40,
+        radius,
+        isDoodleFlake,
+        hasTicks: isDoodleFlake && radius > 6.1,
+        speedY: (isDoodleFlake ? 22 : 28) + Math.random() * 34, // px/sec
+        swayAmp: 8 + Math.random() * 14,
+        swaySpeed: 0.45 + Math.random() * 0.7,
+        swayPhase: Math.random() * Math.PI * 2,
+        driftX: (Math.random() - 0.5) * 12,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.7,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        wobble: (Math.random() - 0.5) * 0.6
+      };
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const prevW = width;
+      const prevH = height;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(72, Math.max(38, Math.round((width * height) / 22000)));
+      if (particles.length === 0 || !prevW || !prevH) {
+        particles = Array.from({ length: targetCount }, () => createParticle(true));
+      } else {
+        const scaleX = width / prevW;
+        const scaleY = height / prevH;
+        particles.forEach((p) => {
+          p.x *= scaleX;
+          p.y *= scaleY;
+        });
+        while (particles.length < targetCount) particles.push(createParticle(true));
+        if (particles.length > targetCount) particles.length = targetCount;
+      }
+    }
+
+    function drawDoodleFlake(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.45;
+      ctx.lineCap = 'round';
+
+      const r = p.radius;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3 + p.wobble * (i - 1) * 0.08;
+        const cos = Math.cos(a);
+        const sin = Math.sin(a);
+        ctx.moveTo(-cos * r, -sin * r);
+        ctx.lineTo(cos * r, sin * r);
+
+        if (p.hasTicks) {
+          const tickAt = r * 0.58;
+          const tickLen = r * 0.28;
+          for (const dir of [-1, 1]) {
+            const tx = cos * tickAt * dir;
+            const ty = sin * tickAt * dir;
+            const a1 = a + Math.PI / 5;
+            const a2 = a - Math.PI / 5;
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx - Math.cos(a1) * tickLen * dir, ty - Math.sin(a1) * tickLen * dir);
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx - Math.cos(a2) * tickLen * dir, ty - Math.sin(a2) * tickLen * dir);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame(ts) {
+      if (reducedMotionQuery && reducedMotionQuery.matches) {
+        stop();
+        return;
+      }
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
+      lastTime = ts;
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.swayPhase += p.swaySpeed * dt;
+        p.y += p.speedY * dt;
+        p.x += (p.driftX + Math.sin(p.swayPhase) * p.swayAmp) * dt;
+        p.angle += p.spin * dt;
+
+        if (p.y - p.radius > height + 12) {
+          particles[i] = createParticle(false);
+          continue;
+        }
+        if (p.x < -20) p.x = width + 18;
+        if (p.x > width + 20) p.x = -18;
+
+        if (p.isDoodleFlake) {
+          drawDoodleFlake(p);
+        } else {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+
+    function start() {
+      if (rafId !== null) return;
+      if (reducedMotionQuery && reducedMotionQuery.matches) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      resize();
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+
+    function stop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      ctx.clearRect(0, 0, width, height);
+    }
+
+    window.addEventListener('resize', () => {
+      if (reducedMotionQuery && reducedMotionQuery.matches) return;
+      resize();
+    });
+
+    if (reducedMotionQuery) {
+      const handleMotionChange = (e) => {
+        if (e.matches) stop();
+        else start();
+      };
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', handleMotionChange);
+      } else if (reducedMotionQuery.addListener) {
+        reducedMotionQuery.addListener(handleMotionChange);
+      }
+    }
+
+    start();
+  }
+
+  /* =========================================================================
      2. APPLICATION STATE
      ========================================================================= */
   const state = {
@@ -154,7 +358,10 @@
 
   function switchScreen(screenName) {
     state.currentScreen = screenName;
-    el.body.className = `state-${screenName}`;
+    [...el.body.classList].forEach((cls) => {
+      if (cls.startsWith('state-')) el.body.classList.remove(cls);
+    });
+    el.body.classList.add(`state-${screenName}`);
 
     const isInterior = ['frames', 'source', 'camera', 'upload', 'error'].includes(screenName);
     el.stageLanding.classList.toggle('active', screenName === 'landing');
@@ -889,7 +1096,12 @@
   /* =========================================================================
      12. BOOTSTRAP APPLICATION
      ========================================================================= */
+  const christmasActive = isChristmasSeason();
+  document.body.classList.toggle('season-christmas', christmasActive);
   initBoilingLineEngine();
+  if (christmasActive) {
+    initSnowfall();
+  }
   initUploadSlots();
   initEvents();
   syncFilterUI();
